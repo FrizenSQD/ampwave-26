@@ -1,0 +1,33 @@
+{
+  "name": "ampwave-26",
+  "version": "1.0.0",
+  "description": "Modern 2026 reimagining of the classic Winamp 2.x audio player — zero-dependency TypeScript, Web Audio API 10-band EQ, 60fps Canvas 2D visualizers, procedural synth demo tracks, and local-first PWA.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Timur Tugarin <frizin.sqd@mail.ru>",
+  "homepage": "https://github.com/FrizenSQD/ampwave-26",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/FrizenSQD/ampwave-26.git"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "start": "node scripts/build.mjs && node scripts/serve.mjs",
+    "test": "node --test tests/*.test.ts"
+  },
+  "keywords": [
+    "winamp",
+    "audio-player",
+    "web-audio-api",
+    "equalizer",
+    "visualizer",
+    "typescript",
+    "canvas",
+    "pwa",
+    "retro"
+  ]
+}
