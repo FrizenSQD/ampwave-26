@@ -33,6 +33,7 @@ import {
 import { getSkinById, isSkinId, loadSavedSkin, saveSkin } from './core/skins.js';
                                               
 import { getDemoPlaylistTracks } from './core/synthDemo.js';
+import { parseWavMetadata } from './core/wavMetadata.js';
 import {
   VISUALIZER_MODES,
   VisualizerRenderer,
@@ -749,15 +750,23 @@ class AmpWaveApp {
         }
       } else if (isAudioFile(file)) {
         const meta = titleFromUri(file.name);
+        let wavMeta = null;
+        try {
+          const headBuffer = await file.slice(0, 65536).arrayBuffer();
+          wavMeta = parseWavMetadata(headBuffer);
+        } catch {
+          wavMeta = null;
+        }
         newTracks.push({
           id: generateTrackId('local'),
           title: meta.title,
           artist: meta.artist,
-          durationSec: 0,
+          durationSec: wavMeta?.durationSec ?? 0,
           source: 'local-file',
           uri: file.name,
-          bitrateKbps: 320,
-          sampleRateHz: 48000,
+          bitrateKbps: wavMeta?.bitrateKbps,
+          sampleRateHz: wavMeta?.sampleRateHz,
+          channels: wavMeta?.channels,
           file,
         });
       }
@@ -997,11 +1006,30 @@ class AmpWaveApp {
     this.marqueeText.textContent = line;
     this.marqueeText.classList.toggle('scrolling', line.length > 34);
 
-    this.badgeKbps.textContent = String(track.bitrateKbps ?? 320);
-    this.badgeKhz.textContent = String(Math.round((track.sampleRateHz ?? this.engine.getSampleRateHz()) / 1000));
+    this.badgeKbps.textContent = track.bitrateKbps ? String(track.bitrateKbps) : '---';
+    this.badgeKhz.textContent = track.sampleRateHz
+      ? String(Math.round(track.sampleRateHz / 1000))
+      : track.source === 'synth'
+        ? String(Math.round(this.engine.getSampleRateHz() / 1000))
+        : '--';
     this.badgeSource.textContent =
-      track.source === 'synth' ? 'SYNTH' : track.source === 'local-file' ? 'LOCAL' : 'STREAM';
-    this.badgeChannels.classList.add('active');
+      track.source === 'synth'
+        ? 'SYNTH'
+        : track.source === 'local-file'
+          ? track.needsFileReattach && !track.file
+            ? 'RELOAD'
+            : 'LOCAL'
+          : 'STREAM';
+    if (track.channels === 1) {
+      this.badgeChannels.textContent = 'MONO';
+      this.badgeChannels.classList.add('active');
+    } else if ((track.channels && track.channels >= 2) || track.source === 'synth') {
+      this.badgeChannels.textContent = 'STEREO';
+      this.badgeChannels.classList.add('active');
+    } else {
+      this.badgeChannels.textContent = '---';
+      this.badgeChannels.classList.remove('active');
+    }
     this.seekDuration.textContent = formatDuration(durSec);
     this.updateClockDisplay();
   }
