@@ -212,6 +212,13 @@ export class AudioEngine {
       }
     } else if (this.mediaElement) {
       this.revokeObjectUrl();
+      if (track.source === 'local-file' && !track.file) {
+        this.status = 'stopped';
+        this.callbacks.onError?.(
+          `Local file "${track.uri}" requires re-selecting from disk (imported from playlist).`,
+        );
+        return;
+      }
       if (track.file) {
         this.activeObjectUrl = URL.createObjectURL(track.file);
         this.mediaElement.src = this.activeObjectUrl;

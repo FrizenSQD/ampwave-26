@@ -27,7 +27,7 @@ describe('Zero-Dependency TypeScript Build & Dist Verification', () => {
   it('compiles all TypeScript modules and copies static assets cleanly into dist/', () => {
     const summary = buildProject({ silent: true });
 
-    assert.equal(summary.compiledJsFiles.length, 7);
+    assert.equal(summary.compiledJsFiles.length, 8);
     assert.ok(summary.staticFiles >= 5);
     assert.ok(summary.checkedJsFiles.length >= 8);
     assert.ok(summary.totalBytes > 50_000);

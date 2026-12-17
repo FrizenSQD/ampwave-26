@@ -913,14 +913,17 @@ body {
 /* MODULE 3: PLAYLIST EDITOR */
 .pl-toolbar {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px 10px;
   padding: 8px 12px 6px;
+  min-width: 0;
 }
 
 .pl-search {
-  flex: 1;
+  flex: 1 1 140px;
+  min-width: 0;
   background: var(--lcd-bg);
   color: var(--text-main);
   border: 1px solid var(--lcd-border);
@@ -939,7 +942,8 @@ body {
   font-family: var(--font-mono);
   font-size: 0.68rem;
   color: var(--text-muted);
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .pl-screen {
@@ -1154,11 +1158,11 @@ body {
   }
 
   .eq-db-tag {
-    font-size: 0.52rem;
+    font-size: 0.58rem;
   }
 
   .eq-freq-label {
-    font-size: 0.54rem;
+    font-size: 0.62rem;
   }
 
   .vslider-slot {

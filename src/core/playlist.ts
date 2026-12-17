@@ -17,6 +17,8 @@ export interface TrackItem {
   readonly synthId?: string;
   readonly bitrateKbps?: number;
   readonly sampleRateHz?: number;
+  readonly channels?: number;
+  readonly needsFileReattach?: boolean;
   readonly file?: File;
 }
 
@@ -318,9 +320,11 @@ export function importPlaylistJson(rawJson: string): TrackItem[] {
           : source === 'synth' && uri.startsWith('synth://')
             ? uri.slice('synth://'.length)
             : undefined,
-      bitrateKbps: typeof candidate['bitrateKbps'] === 'number' ? candidate['bitrateKbps'] : 320,
+      bitrateKbps: typeof candidate['bitrateKbps'] === 'number' ? candidate['bitrateKbps'] : undefined,
       sampleRateHz:
-        typeof candidate['sampleRateHz'] === 'number' ? candidate['sampleRateHz'] : 48000,
+        typeof candidate['sampleRateHz'] === 'number' ? candidate['sampleRateHz'] : undefined,
+      channels: typeof candidate['channels'] === 'number' ? candidate['channels'] : undefined,
+      ...(source === 'local-file' ? { needsFileReattach: true } : {}),
     });
   }
 
