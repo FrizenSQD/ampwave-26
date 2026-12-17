@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" data-skin="classic-1999">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1e2330" />
+  <meta
+    name="description"
+    content="AmpWave 26 — Classic 1999 Winamp 2.x audio player reimagined for 2026 with Web Audio 10-band EQ, 60fps Canvas visualizers, M3U playlists, and built-in procedural synth demos."
+  />
+  <title>AmpWave 26 — Classic Audio Deck Reimagined</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Deck Bar: Brand, Skin Switcher, Shortcuts Toggle -->
+    <header class="top-bar" aria-label="Deck controls">
+      <div class="brand-lockup">
+        <img class="brand-icon" src="./icon.svg" alt="" width="24" height="24" />
+        <span class="brand-name">AMPWAVE <span class="brand-year">26</span></span>
+        <span class="brand-sub">LOCAL-FIRST WEB AUDIO DECK</span>
+      </div>
+
+      <div class="top-controls">
+        <div id="skin-switcher" class="skin-switcher" role="group" aria-label="Visual skin">
+          <button type="button" class="chip-btn active" data-skin-id="classic-1999" title="Classic 1999 Winamp-inspired metallic deck">1999</button>
+          <button type="button" class="chip-btn" data-skin-id="cyber-2026" title="Cyber 2026 glass and neon cyan deck">CYBER</button>
+          <button type="button" class="chip-btn" data-skin-id="obsidian-studio" title="Obsidian Studio minimalist hardware deck">STUDIO</button>
+        </div>
+        <button type="button" id="btn-toggle-keys" class="chip-btn" aria-expanded="false" aria-controls="shortcuts-panel" title="Show keyboard shortcuts (?)">KEYS</button>
+      </div>
+    </header>
+
+    <!-- Collapsible Keyboard Shortcuts Reference -->
+    <section id="shortcuts-panel" class="shortcuts-panel" hidden aria-label="Keyboard shortcuts">
+      <div class="shortcuts-grid">
+        <div><kbd>Space</kbd> Play / Pause</div>
+        <div><kbd>Z</kbd> <kbd>X</kbd> <kbd>C</kbd> <kbd>V</kbd> <kbd>B</kbd> Prev / Play / Pause / Stop / Next</div>
+        <div><kbd>↑</kbd> / <kbd>↓</kbd> Volume ±5%</div>
+        <div><kbd>←</kbd> / <kbd>→</kbd> Seek ±5s</div>
+        <div><kbd>M</kbd> Mute</div>
+        <div><kbd>S</kbd> Shuffle</div>
+        <div><kbd>R</kbd> Repeat Mode</div>
+        <div><kbd>E</kbd> Toggle EQ</div>
+        <div><kbd>Shift+V</kbd> / <kbd>G</kbd> Cycle Visualizer</div>
+        <div><kbd>1</kbd>–<kbd>4</kbd> Select Visualizer</div>
+      </div>
+    </section>
+
+    <!-- Authentic 3-Module Vertical Stack -->
+    <main class="deck-stack">
+      <!-- MODULE 1: MAIN PLAYER -->
+      <section id="module-main" class="deck-module" aria-label="Main audio deck">
+        <div class="module-titlebar">
+          <span class="title-bars" aria-hidden="true"></span>
+          <h1 class="module-title">AMPWAVE 26</h1>
+          <span class="title-bars" aria-hidden="true"></span>
+          <div class="module-corner-actions">
+            <button type="button" id="btn-toggle-eq" class="mini-toggle active" aria-pressed="true" title="Toggle Equalizer (E)">EQ</button>
+            <button type="button" id="btn-toggle-pl" class="mini-toggle active" aria-pressed="true" title="Toggle Playlist">PL</button>
+          </div>
+        </div>
+
+        <div class="main-body">
+          <!-- Left LCD Well: State LED + Digital Clock + 60fps Canvas Visualizer -->
+          <div class="lcd-left">
+            <div class="clock-row">
+              <span id="play-led" class="state-led stopped" aria-label="Playback status">■</span>
+              <button type="button" id="lcd-clock" class="lcd-clock" title="Click to toggle Elapsed / Remaining time">00:00</button>
+              <span id="lcd-clock-mode" class="clock-mode">ELAP</span>
+            </div>
+            <div class="viz-frame">
+              <canvas id="viz-canvas" width="248" height="84" aria-label="Real-time audio visualizer" title="Click to cycle visualizer mode (Shift+V / G)"></canvas>
+              <div id="viz-mode-buttons" class="viz-mode-strip" role="group" aria-label="Visualizer modes">
+                <button type="button" class="viz-btn active" data-viz-mode="bars" title="Segmented LED Spectrum (1)">BARS</button>
+                <button type="button" class="viz-btn" data-viz-mode="oscilloscope" title="Phosphor Oscilloscope (2)">SCOPE</button>
+                <button type="button" class="viz-btn" data-viz-mode="milkdrop-rings" title="Milkdrop Reactive Rings (3)">RINGS</button>
+                <button type="button" class="viz-btn" data-viz-mode="mirror-wave" title="Symmetric Studio Horizon (4)">MIRROR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right LCD Well: Marquee Ticker, Spec Badges, VU Meter, Vol & Balance -->
+          <div class="lcd-right">
+            <div class="marquee-screen" title="Active track">
+              <div id="marquee-text" class="marquee-text">1. AmpWave Synth — Neon Midnight — Synthwave 118 BPM (01:05)</div>
+            </div>
+
+            <div class="telemetry-row">
+              <div class="spec-badges">
+                <span class="spec-pill"><strong id="badge-kbps">320</strong> kbps</span>
+                <span class="spec-pill"><strong id="badge-khz">48</strong> kHz</span>
+                <span id="badge-source" class="spec-pill accent-pill">SYNTH</span>
+              </div>
+              <div id="badge-channels" class="stereo-indicator active">STEREO</div>
+            </div>
+
+            <div class="vu-row" aria-label="Output level meter">
+              <span class="vu-label">VU</span>
+              <div class="vu-track">
+                <div id="vu-fill" class="vu-fill"></div>
+              </div>
+            </div>
+
+            <div class="mix-sliders">
+              <div class="slider-group vol-group">
+                <button type="button" id="btn-mute" class="tiny-icon-btn" aria-pressed="false" title="Toggle Mute (M)">VOL</button>
+                <input type="range" id="slider-volume" class="deck-slider" min="0" max="100" value="82" aria-label="Volume" />
+                <span id="vol-readout" class="slider-readout">82%</span>
+              </div>
+
+              <div class="slider-group bal-group">
+                <span class="slider-label" title="Double-click slider to center">BAL</span>
+                <input type="range" id="slider-balance" class="deck-slider" min="-100" max="100" value="0" aria-label="Stereo balance" title="Double-click to center" />
+                <span id="bal-readout" class="slider-readout">C</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seek Bar -->
+        <div class="seek-row">
+          <span id="seek-elapsed" class="seek-time">00:00</span>
+          <input type="range" id="slider-seek" class="deck-slider seek-slider" min="0" max="1000" value="0" aria-label="Playback position" />
+          <span id="seek-duration" class="seek-time">00:00</span>
+        </div>
+
+        <!-- Classic Winamp Transport Row -->
+        <div class="transport-row">
+          <div class="transport-buttons" role="group" aria-label="Transport controls">
+            <button type="button" id="btn-prev" class="hw-btn" title="Previous Track (Z)" aria-label="Previous track">⏮</button>
+            <button type="button" id="btn-play" class="hw-btn hw-btn-primary" title="Play (X)" aria-label="Play">▶</button>
+            <button type="button" id="btn-pause" class="hw-btn" title="Pause / Resume (C / Space)" aria-label="Pause">⏸</button>
+            <button type="button" id="btn-stop" class="hw-btn" title="Stop (V)" aria-label="Stop">⏹</button>
+            <button type="button" id="btn-next" class="hw-btn" title="Next Track (B)" aria-label="Next track">⏭</button>
+            <button type="button" id="btn-eject" class="hw-btn hw-btn-eject" title="Load local audio files (MP3, WAV, FLAC, OGG, M4A)" aria-label="Open audio files">⏏</button>
+          </div>
+
+          <div class="mode-toggles" role="group" aria-label="Playback modes">
+            <button type="button" id="btn-shuffle" class="toggle-pill" aria-pressed="false" title="Toggle Shuffle (S)">SHUFFLE</button>
+            <button type="button" id="btn-repeat" class="toggle-pill" aria-pressed="false" title="Cycle Repeat Mode: OFF / ALL / ONE (R)">RPT: OFF</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODULE 2: 10-BAND GRAPHICAL EQUALIZER -->
+      <section id="module-eq" class="deck-module" aria-label="10-band graphical equalizer">
+        <div class="module-titlebar">
+          <span class="title-bars" aria-hidden="true"></span>
+          <h2 class="module-title">AMPWAVE EQUALIZER</h2>
+          <span class="title-bars" aria-hidden="true"></span>
+        </div>
+
+        <div class="eq-top-row">
+          <div class="eq-controls-left">
+            <button type="button" id="btn-eq-on" class="toggle-pill active" aria-pressed="true" title="Enable / Bypass 10-band EQ">ON</button>
+            <select id="eq-preset-select" class="preset-select" aria-label="Equalizer preset">
+              <option value="flat">Preset: Flat</option>
+              <option value="classic-rock">Preset: Classic Rock</option>
+              <option value="techno">Preset: Techno</option>
+              <option value="synthwave-2026">Preset: Synthwave 2026</option>
+              <option value="bass-boost">Preset: Bass Boost</option>
+              <option value="vocal-presence">Preset: Vocal Presence</option>
+              <option value="club">Preset: Club</option>
+              <option value="laptop-speakers">Preset: Laptop Speakers</option>
+              <option value="custom">Preset: Custom</option>
+            </select>
+            <button type="button" id="btn-eq-reset" class="mini-action-btn" title="Reset all bands and preamp to 0 dB">FLAT</button>
+          </div>
+
+          <div class="eq-curve-box">
+            <canvas id="eq-curve-canvas" width="196" height="46" aria-label="Equalizer frequency response curve"></canvas>
+            <span id="eq-readout" class="eq-readout">10-BAND ISO • 0.0 dB</span>
+          </div>
+        </div>
+
+        <div class="eq-sliders-area">
+          <!-- Preamp Column -->
+          <div class="eq-band-col eq-preamp-col">
+            <span id="eq-preamp-val" class="eq-db-tag">0.0</span>
+            <div class="vslider-slot">
+              <input
+                type="range"
+                id="eq-preamp-slider"
+                class="eq-vslider"
+                min="-12"
+                max="12"
+                step="0.5"
+                value="0"
+                aria-label="Preamp gain in dB"
+                title="Preamp (-12 to +12 dB). Double-click to reset."
+              />
+            </div>
+            <span class="eq-freq-label">PRE</span>
+          </div>
+
+          <!-- Reference dB Scale -->
+          <div class="eq-scale-col" aria-hidden="true">
+            <span>+12</span>
+            <span>0 dB</span>
+            <span>-12</span>
+          </div>
+
+          <!-- 10 ISO Bands populated by app.ts -->
+          <div id="eq-bands-container" class="eq-bands-grid" role="group" aria-label="10-band equalizer sliders"></div>
+        </div>
+      </section>
+
+      <!-- MODULE 3: PLAYLIST EDITOR -->
+      <section id="module-playlist" class="deck-module" aria-label="Playlist editor">
+        <div class="module-titlebar">
+          <span class="title-bars" aria-hidden="true"></span>
+          <h2 class="module-title">AMPWAVE PLAYLIST</h2>
+          <span class="title-bars" aria-hidden="true"></span>
+        </div>
+
+        <div class="pl-toolbar">
+          <input
+            type="search"
+            id="pl-search-input"
+            class="pl-search"
+            placeholder="Filter tracks by title, artist, or URI..."
+            aria-label="Filter playlist"
+          />
+          <span id="pl-stats" class="pl-stats">3 tracks • 03:20</span>
+        </div>
+
+        <div class="pl-screen">
+          <ul id="playlist-list" class="playlist-list" role="listbox" aria-label="Playlist tracks"></ul>
+          <div id="pl-empty-hint" class="pl-empty-hint" hidden>
+            No tracks match. Drop local MP3 / WAV / OGG / FLAC / M4A or M3U files anywhere on this deck.
+          </div>
+        </div>
+
+        <div class="pl-footer">
+          <div class="pl-action-group">
+            <button type="button" id="btn-pl-add" class="mini-action-btn" title="Add local audio files">+ FILES</button>
+            <button type="button" id="btn-pl-import" class="mini-action-btn" title="Import .m3u / .m3u8 / .json playlist">IMPORT</button>
+            <button type="button" id="btn-pl-export-m3u" class="mini-action-btn" title="Export Extended M3U playlist">EXP M3U</button>
+            <button type="button" id="btn-pl-export-json" class="mini-action-btn" title="Export JSON playlist">EXP JSON</button>
+          </div>
+          <div class="pl-action-group">
+            <button type="button" id="btn-pl-demos" class="mini-action-btn" title="Reload built-in Web Audio synth demo tracks">DEMOS</button>
+            <button type="button" id="btn-pl-clear" class="mini-action-btn danger-btn" title="Clear all tracks from playlist">CLEAR</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="deck-footer">
+      <span id="status-toast" class="status-toast" role="status" aria-live="polite">
+        Ready — press Play (X / Space) to audition built-in Web Audio synth tracks or drop local audio files.
+      </span>
+      <span class="privacy-note">100% client-side • Zero uploads • MIT 2026</span>
+    </footer>
+  </div>
+
+  <!-- Global Drag & Drop Overlay -->
+  <div id="drop-overlay" class="drop-overlay" hidden aria-hidden="true">
+    <div class="drop-card">
+      <div class="drop-icon">♫</div>
+      <div class="drop-title">DROP AUDIO OR PLAYLIST FILES</div>
+      <div class="drop-sub">MP3 • WAV • FLAC • OGG • M4A • M3U / M3U8 • JSON (stays 100% local in your browser)</div>
+    </div>
+  </div>
+
+  <!-- Hidden file inputs -->
+  <input
+    type="file"
+    id="input-audio-files"
+    accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.webm,.m3u,.m3u8,.json"
+    multiple
+    hidden
+  />
+  <input
+    type="file"
+    id="input-playlist-file"
+    accept=".m3u,.m3u8,.json,text/plain,application/json"
+    hidden
+  />
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "AmpWave 26 — Classic Audio Deck Reimagined",
+  "short_name": "AmpWave 26",
+  "description": "Modern 2026 reimagining of the iconic Winamp 2.x audio player with Web Audio 10-band EQ, 60fps Canvas visualizers, M3U playlists, and built-in procedural synth tracks.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0d1017",
+  "theme_color": "#1e2330",
+  "categories": ["music", "multimedia", "entertainment"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
